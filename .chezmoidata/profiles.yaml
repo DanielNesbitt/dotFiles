@@ -9,6 +9,7 @@ profiles:
       - ollama
   home-wsl:
     pacman: []
+    op_pinentry: true
   work-wsl:
     pacman:
       - glab

@@ -57,6 +57,10 @@ file to the repo root, add it there too and confirm with
 - `pinentry-op` reads its 1Password reference from
   `~/.config/pinentry-op/ref`. That file is intentionally unmanaged: never
   add it to the repo or template it.
+- On WSL, `~/.local/bin/op` is a hand-made symlink to the Windows `op.exe`
+  (see README "Machine credentials"). It is intentionally unmanaged because
+  its target contains the Windows username: never add it to the repo or
+  template it.
 
 ## Testing chezmoi
 

@@ -74,14 +74,28 @@ This installs the `brew` packages listed in `.chezmoidata/packages.yaml` and swi
 
 Profiles with `op_pinentry` get `gpg-machine-init`. After the first `chezmoi apply`:
 
-1. Install the 1Password CLI (`op`). In WSL, use the Linux `op`. Authenticate
-   through the 1Password desktop app's CLI integration (Settings → Developer →
-   Integrate with 1Password CLI), not `op signin`. `op signin` does not work
-   for SSO accounts. Check with `op whoami`.
+1. Install the 1Password CLI (`op`). Authenticate through the 1Password
+   desktop app's CLI integration (Settings → Developer → Integrate with
+   1Password CLI), not `op signin`. `op signin` does not work for SSO accounts.
+   Check with `op vault list`. With app integration, `op whoami` can report
+   "not signed in" even when it works.
    pinentry-op runs from gpg-agent, not your shell, so `op` must be able to
    authenticate without a shell session token. Otherwise gpg falls back to
    `pinentry-curses`.
+
+   In WSL, use the Windows CLI so it can talk to the Windows desktop app.
+   Install it in Windows (`winget install AgileBits.1Password.CLI`), then
+   symlink it into WSL as `op`:
+   ```sh
+   ln -s "$(command -v op.exe)" ~/.local/bin/op
+   ```
+   It has to be a symlink in `~/.local/bin`. gpg-agent runs under systemd
+   without the Windows `PATH`, so pinentry-op falls back to `~/.local/bin/op`.
+   The symlink is made by hand, not managed by chezmoi, because its target
+   contains the Windows username.
 2. Run `gpg-machine-init`. It checks prerequisites and prints the fix for anything missing.
+   The 1Password vault defaults to `Employee`. Pass `--vault NAME` to use
+   another one, e.g. `gpg-machine-init --vault Private`.
 
 Each machine gets its own GPG key and passphrase (1Password item `gpg-<hostname>`).
 The pass store is per machine and disposable. If a machine is lost, revoke the
